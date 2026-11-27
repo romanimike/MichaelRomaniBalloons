@@ -454,14 +454,19 @@
        (cf-turnstile-response) and Formspree verifies it. */
     var tsKey = contactForm.getAttribute("data-turnstile-sitekey");
     var tsSlot = contactForm.querySelector("[data-turnstile-slot]");
-    var tsWidget = null, tsLoading = false;
+    var tsWidget = null, tsLoading = false, tsNeedsClick = false;
     var tsToken = function () {
       var f = contactForm.querySelector('[name="cf-turnstile-response"]');
       return f ? f.value : "";
     };
     var tsRender = function () {
       if (tsWidget !== null || !window.turnstile || !tsKey || !tsSlot) return;
-      tsWidget = window.turnstile.render(tsSlot, { sitekey: tsKey, appearance: "interaction-only", theme: "light" });
+      tsWidget = window.turnstile.render(tsSlot, {
+        sitekey: tsKey, appearance: "interaction-only", theme: "light",
+        "before-interactive-callback": function () { tsNeedsClick = true; },
+        "after-interactive-callback": function () { tsNeedsClick = false; },
+        callback: function () { tsNeedsClick = false; }
+      });
     };
     var loadTurnstile = function () {
       if (!tsKey || !tsSlot || tsLoading) return;
@@ -494,9 +499,15 @@
       var originalLabel = submitBtn ? submitBtn.textContent : "";
       var eventTypeSelect = contactForm.querySelector("select");
       var submittedEventType = eventTypeSelect ? eventTypeSelect.value : "";
+      if (tsKey && !tsLoading) loadTurnstile();
+      // Cloudflare is asking this visitor to tick a box: say so instead of sending a form that would be rejected.
+      if (tsKey && tsNeedsClick && !tsToken()) {
+        statusEl.textContent = "Please tick the quick “I’m not a robot” check above the button, then press Request My Free Quote again.";
+        statusEl.className = "form-status error";
+        return;
+      }
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Sending…"; }
       fillClickIdFields(contactForm);
-      if (tsKey && !tsLoading) loadTurnstile();
 
       new Promise(waitForToken).then(function () {
         return fetch(contactForm.action, {
