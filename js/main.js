@@ -448,6 +448,43 @@
   if (contactForm) {
     var statusEl = contactForm.querySelector(".form-status");
     fillClickIdFields(contactForm);
+
+    /* Spam check (Cloudflare Turnstile). The script loads only when someone starts filling in the form, and the
+       widget stays invisible unless Cloudflare needs to verify the visitor. The token is posted with the form
+       (cf-turnstile-response) and Formspree verifies it. */
+    var tsKey = contactForm.getAttribute("data-turnstile-sitekey");
+    var tsSlot = contactForm.querySelector("[data-turnstile-slot]");
+    var tsWidget = null, tsLoading = false;
+    var tsToken = function () {
+      var f = contactForm.querySelector('[name="cf-turnstile-response"]');
+      return f ? f.value : "";
+    };
+    var tsRender = function () {
+      if (tsWidget !== null || !window.turnstile || !tsKey || !tsSlot) return;
+      tsWidget = window.turnstile.render(tsSlot, { sitekey: tsKey, appearance: "interaction-only", theme: "light" });
+    };
+    var loadTurnstile = function () {
+      if (!tsKey || !tsSlot || tsLoading) return;
+      tsLoading = true;
+      var s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.async = true;
+      s.onload = tsRender;
+      document.head.appendChild(s);
+    };
+    ["focusin", "pointerdown", "touchstart"].forEach(function (ev) {
+      contactForm.addEventListener(ev, loadTurnstile, { once: true, passive: true });
+    });
+    var tsReset = function () { if (tsWidget !== null && window.turnstile) { try { window.turnstile.reset(tsWidget); } catch (e) {} } };
+    // If the visitor submits before the spam check has finished, wait briefly for it instead of failing.
+    var waitForToken = function (done) {
+      if (!tsKey || tsToken() || !tsLoading) { done(); return; }
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        if (tsToken() || tries > 40) { clearInterval(t); done(); }
+      }, 100);
+    };
     contactForm.addEventListener("submit", function (e) {
       var honeypot = contactForm.querySelector('[name="_gotcha"]');
       if (honeypot && honeypot.value) { e.preventDefault(); return; }
@@ -459,11 +496,14 @@
       var submittedEventType = eventTypeSelect ? eventTypeSelect.value : "";
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Sending…"; }
       fillClickIdFields(contactForm);
+      if (tsKey && !tsLoading) loadTurnstile();
 
-      fetch(contactForm.action, {
-        method: "POST",
-        body: new FormData(contactForm),
-        headers: { Accept: "application/json" },
+      new Promise(waitForToken).then(function () {
+        return fetch(contactForm.action, {
+          method: "POST",
+          body: new FormData(contactForm),
+          headers: { Accept: "application/json" },
+        });
       })
         .then(function (res) {
           if (res.ok) {
@@ -471,6 +511,7 @@
             statusEl.className = "form-status success";
             trackEvent("generate_lead", { form_name: "quote_request", event_type: submittedEventType });
             contactForm.reset();
+            tsReset();
           } else {
             throw new Error("Submission failed");
           }
@@ -478,6 +519,7 @@
         .catch(function () {
           statusEl.textContent = "Something went wrong sending your message. Please call or text (812) 887-9056, or email romanimike@gmail.com directly.";
           statusEl.className = "form-status error";
+          tsReset();
         })
         .finally(function () {
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalLabel; }

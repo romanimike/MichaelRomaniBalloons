@@ -27,7 +27,7 @@
 
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/fredoka-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/nunito-latin.woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2.74">
+<link rel="stylesheet" href="css/style.css?v=2.75">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -219,6 +219,7 @@
 
           <form
             data-contact-form
+            data-turnstile-sitekey="0x4AAAAAAGVEIE1ticmxKCQ7"
             action="https://formspree.io/f/mwlkqayy"
             method="POST"
             class="mt-5">
@@ -306,6 +307,9 @@
                 <textarea id="message" name="message" required placeholder="Hours needed, theme/colors, indoor or outdoor, anything else that helps Michael quote your event."></textarea>
               </div>
             </div>
+
+            <!-- Cloudflare Turnstile spam check: invisible unless a visitor needs to be verified; loads when someone starts the form -->
+            <div class="turnstile-slot" data-turnstile-slot></div>
 
             <button class="btn btn-primary btn-block btn-lg" type="submit">Request My Free Quote</button>
             <p class="field-hint" style="text-align:center;">By submitting, you agree to be contacted about your inquiry. See our <a href="privacy.html">Privacy Policy</a>.</p>
@@ -408,6 +412,6 @@
   <a class="btn btn-primary" href="#quote-form">Get a Free Quote</a>
 </div>
 
-<script src="js/main.js?v=2.67" defer></script>
+<script src="js/main.js?v=2.68" defer></script>
 </body>
 </html>

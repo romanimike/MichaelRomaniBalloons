@@ -1414,3 +1414,6 @@ body.lightbox-open .site-header{ visibility: hidden; }
   .contact-photo-mobile{ display: block; order: -1; aspect-ratio: 1 / 1; }
   .contact-hero-text .lead{ margin-top: var(--space-2); }
 }
+
+/* Turnstile spam check: reserves no space unless Cloudflare needs to show a challenge */
+.turnstile-slot{ min-height: 0; margin-bottom: var(--space-3); display: flex; justify-content: center; }
