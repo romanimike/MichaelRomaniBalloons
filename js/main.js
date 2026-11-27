@@ -449,47 +449,47 @@
     var statusEl = contactForm.querySelector(".form-status");
     fillClickIdFields(contactForm);
 
-    /* Spam check (Cloudflare Turnstile). The script loads only when someone starts filling in the form, and the
-       widget stays invisible unless Cloudflare needs to verify the visitor. The token is posted with the form
+    /* Spam check (Cloudflare Turnstile): a normal visible "I'm not a robot" check above the button. The button stays
+       disabled until the check passes, so nobody can send the form too early. The token is posted with the form
        (cf-turnstile-response) and Formspree verifies it. */
     var tsKey = contactForm.getAttribute("data-turnstile-sitekey");
     var tsSlot = contactForm.querySelector("[data-turnstile-slot]");
-    var tsWidget = null, tsLoading = false, tsNeedsClick = false;
-    var tsToken = function () {
-      var f = contactForm.querySelector('[name="cf-turnstile-response"]');
-      return f ? f.value : "";
-    };
+    var tsFallback = contactForm.querySelector("[data-turnstile-fallback]");
+    var tsSubmit = contactForm.querySelector('[type="submit"]');
+    var tsWidget = null, tsLoading = false;
+    var tsOn = !!(tsKey && tsSlot && tsSubmit);
+    var tsPassed = function (ok) { if (tsOn) tsSubmit.disabled = !ok; };
+    var tsFailed = function () { tsPassed(false); if (tsFallback) tsFallback.hidden = false; };
     var tsRender = function () {
-      if (tsWidget !== null || !window.turnstile || !tsKey || !tsSlot) return;
+      if (tsWidget !== null || !window.turnstile) return;
       tsWidget = window.turnstile.render(tsSlot, {
-        sitekey: tsKey, appearance: "interaction-only", theme: "light",
-        "before-interactive-callback": function () { tsNeedsClick = true; },
-        "after-interactive-callback": function () { tsNeedsClick = false; },
-        callback: function () { tsNeedsClick = false; }
+        sitekey: tsKey, theme: "light",
+        callback: function () { tsPassed(true); if (tsFallback) tsFallback.hidden = true; },
+        "expired-callback": function () { tsPassed(false); },
+        "timeout-callback": function () { tsPassed(false); },
+        "error-callback": function () { tsFailed(); }
       });
     };
     var loadTurnstile = function () {
-      if (!tsKey || !tsSlot || tsLoading) return;
+      if (!tsOn || tsLoading) return;
       tsLoading = true;
       var s = document.createElement("script");
       s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       s.async = true;
       s.onload = tsRender;
+      s.onerror = tsFailed;
       document.head.appendChild(s);
     };
-    ["focusin", "pointerdown", "touchstart"].forEach(function (ev) {
-      contactForm.addEventListener(ev, loadTurnstile, { once: true, passive: true });
-    });
-    var tsReset = function () { if (tsWidget !== null && window.turnstile) { try { window.turnstile.reset(tsWidget); } catch (e) {} } };
-    // If the visitor submits before the spam check has finished, wait briefly for it instead of failing.
-    var waitForToken = function (done) {
-      if (!tsKey || tsToken() || !tsLoading) { done(); return; }
-      var tries = 0;
-      var t = setInterval(function () {
-        tries++;
-        if (tsToken() || tries > 40) { clearInterval(t); done(); }
-      }, 100);
-    };
+    var tsReset = function () { if (tsWidget !== null && window.turnstile) { tsPassed(false); try { window.turnstile.reset(tsWidget); } catch (e) {} } };
+    if (tsOn) {
+      tsPassed(false);   // disabled until the check passes
+      var startTs = function () { setTimeout(loadTurnstile, 400); };
+      if (document.readyState === "complete") startTs(); else window.addEventListener("load", startTs);
+      ["focusin", "pointerdown", "touchstart"].forEach(function (ev) {
+        contactForm.addEventListener(ev, loadTurnstile, { once: true, passive: true });   // start sooner if they begin typing
+      });
+    }
+
     contactForm.addEventListener("submit", function (e) {
       var honeypot = contactForm.querySelector('[name="_gotcha"]');
       if (honeypot && honeypot.value) { e.preventDefault(); return; }
@@ -499,22 +499,13 @@
       var originalLabel = submitBtn ? submitBtn.textContent : "";
       var eventTypeSelect = contactForm.querySelector("select");
       var submittedEventType = eventTypeSelect ? eventTypeSelect.value : "";
-      if (tsKey && !tsLoading) loadTurnstile();
-      // Cloudflare is asking this visitor to tick a box: say so instead of sending a form that would be rejected.
-      if (tsKey && tsNeedsClick && !tsToken()) {
-        statusEl.textContent = "Please tick the quick “I’m not a robot” check above the button, then press Request My Free Quote again.";
-        statusEl.className = "form-status error";
-        return;
-      }
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Sending…"; }
       fillClickIdFields(contactForm);
 
-      new Promise(waitForToken).then(function () {
-        return fetch(contactForm.action, {
-          method: "POST",
-          body: new FormData(contactForm),
-          headers: { Accept: "application/json" },
-        });
+      fetch(contactForm.action, {
+        method: "POST",
+        body: new FormData(contactForm),
+        headers: { Accept: "application/json" },
       })
         .then(function (res) {
           if (res.ok) {
@@ -533,7 +524,7 @@
           tsReset();
         })
         .finally(function () {
-          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalLabel; }
+          if (submitBtn) { submitBtn.textContent = originalLabel; if (!tsOn) submitBtn.disabled = false; }
           statusEl.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
         });
     });

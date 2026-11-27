@@ -27,7 +27,7 @@
 
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/fredoka-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/nunito-latin.woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2.75">
+<link rel="stylesheet" href="css/style.css?v=2.76">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -308,8 +308,9 @@
               </div>
             </div>
 
-            <!-- Cloudflare Turnstile spam check: invisible unless a visitor needs to be verified; loads when someone starts the form -->
+            <!-- Cloudflare Turnstile spam check: a normal visible check; the button unlocks when it passes -->
             <div class="turnstile-slot" data-turnstile-slot></div>
+            <p class="field-hint" data-turnstile-fallback hidden style="text-align:center;">Can't see the spam check? Call or text <a href="tel:+18128879056">(812) 887-9056</a> or email <a href="mailto:romanimike@gmail.com">romanimike@gmail.com</a> and Michael will help.</p>
 
             <button class="btn btn-primary btn-block btn-lg" type="submit">Request My Free Quote</button>
             <p class="field-hint" style="text-align:center;">By submitting, you agree to be contacted about your inquiry. See our <a href="privacy.html">Privacy Policy</a>.</p>
@@ -412,6 +413,6 @@
   <a class="btn btn-primary" href="#quote-form">Get a Free Quote</a>
 </div>
 
-<script src="js/main.js?v=2.69" defer></script>
+<script src="js/main.js?v=2.70" defer></script>
 </body>
 </html>

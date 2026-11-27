@@ -1415,5 +1415,6 @@ body.lightbox-open .site-header{ visibility: hidden; }
   .contact-hero-text .lead{ margin-top: var(--space-2); }
 }
 
-/* Turnstile spam check: reserves no space unless Cloudflare needs to show a challenge */
-.turnstile-slot{ min-height: 0; margin-bottom: var(--space-3); display: flex; justify-content: center; }
+/* Turnstile spam check: space is reserved so the form does not jump when the check appears */
+.turnstile-slot{ min-height: 65px; margin-bottom: var(--space-3); display: flex; justify-content: center; }
+.btn:disabled{ opacity: 0.55; cursor: not-allowed; }
