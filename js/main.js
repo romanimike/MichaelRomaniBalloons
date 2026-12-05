@@ -470,6 +470,8 @@
             statusEl.textContent = "Thanks! Your message is on its way — Michael will get back to you soon.";
             statusEl.className = "form-status success";
             trackEvent("generate_lead", { form_name: "quote_request", event_type: submittedEventType });
+            // ChatGPT ads conversion: event only, no form contents or personal data; a blocked pixel must never affect the form
+            try { if (typeof window.oaiq === "function") window.oaiq("measure", "lead_created", { type: "customer_action" }); } catch (err) {}
             contactForm.reset();
           } else {
             throw new Error("Submission failed");

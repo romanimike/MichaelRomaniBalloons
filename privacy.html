@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- OpenAI Ads measurement pixel (ChatGPT ads). Loads async; reads ?oppref from the landing URL, so it is not delayed -->
+<script>!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"XctfGJk4cBLAnuRUW7VTW7"});</script>
 <!-- Google Tag Manager: starts the dataLayer now, loads gtm.js after the first interaction (or 6s) so it never delays first paint -->
 <script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});(function(){var l=0;function g(){if(l)return;l=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=GTM-5J33T2FH';document.head.appendChild(s);}['scroll','mousemove','touchstart','keydown','click'].forEach(function(e){addEventListener(e,g,{once:true,passive:true});});setTimeout(g,6000);})();</script>
 <!-- End Google Tag Manager -->
@@ -105,7 +107,7 @@
     <div class="container" style="max-width:52rem;">
       <span class="eyebrow">Privacy</span>
       <h1 class="mt-2 text-balance">Privacy Policy</h1>
-      <p class="lead mt-3">How Michael Romani Balloon Twisting handles the information you share with us and the information this website collects. Last updated October 10, 2026.</p>
+      <p class="lead mt-3">How Michael Romani Balloon Twisting handles the information you share with us and the information this website collects. Last updated December 4, 2026.</p>
     </div>
   </section>
 
@@ -122,10 +124,11 @@
       <h2>Information collected automatically</h2>
       <p>This website uses Google Tag Manager to run Google Analytics and Google Ads measurement tags. These tools may collect information such as the pages you view, the device, browser and operating system you use, your approximate location, how you found the site, and whether you tap the phone, text, or email links, click a quote button, or submit the contact form. When the form is submitted we record that it was submitted and the event type you selected. We do not send what you typed into the form (your name, phone, email or message) to Google Analytics or Google Ads.</p>
       <p>If you arrive from a Google ad, the ad's click identifier (a code in the page address) is saved in your browser for up to 90 days. If you send a quote request, that code is included with it, so Michael can tell which ads lead to booked events. The code does not contain your name or contact details.</p>
+      <p>This website also uses the OpenAI ads measurement pixel to measure the results of ads shown on ChatGPT. It loads from bzrcdn.openai.com and sends OpenAI information such as the page address, the time, and technical details such as your IP address and browser. If you arrive from a ChatGPT ad, it saves the ad's click reference in a cookie. When a quote request is sent successfully, it tells OpenAI that a request was made. We keep the pixel's automatic advanced matching feature turned off, and we do not send it what you typed into the form or other personal details such as your name, phone number or email address.</p>
       <p>Our hosting and content delivery providers (Sevalla and Cloudflare) also receive technical information such as your IP address and browser details when you visit, as part of delivering and securing the site.</p>
 
       <h2>Cookies and similar technologies</h2>
-      <p>Google Analytics and Google Ads use cookies and similar identifiers to recognize returning visitors and measure whether an ad led to an inquiry. Cloudflare and the embedded Google Map on the Contact page may also set their own cookies. You can block or delete cookies in your browser settings; the site will still work, though some features may be affected.</p>
+      <p>Google Analytics and Google Ads use cookies and similar identifiers to recognize returning visitors and measure whether an ad led to an inquiry. The OpenAI ads measurement pixel sets two cookies: __oppref, which holds a ChatGPT ad's click reference for 30 days, and __obref, a randomly generated reference for your browser that lasts 365 days. Cloudflare and the embedded Google Map on the Contact page may also set their own cookies. You can block or delete cookies in your browser settings; the site will still work, though some features may be affected.</p>
       <ul>
         <li>Opt out of Google Analytics: <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics opt-out browser add-on</a></li>
         <li>Control ad personalization: <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ad Settings</a></li>
@@ -144,6 +147,7 @@
       <p>We do not sell your personal information. We share it only with the service providers that help us run the site and the business, and only as needed to provide their service:</p>
       <ul>
         <li><strong>Google</strong> (Tag Manager, Analytics, Ads, and Maps): <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses data from sites that use its services</a>.</li>
+        <li><strong>OpenAI</strong> (measuring ChatGPT ads): <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener">OpenAI privacy policy</a>.</li>
         <li><strong>Formspree</strong> (contact form delivery): <a href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener">Formspree privacy policy</a>.</li>
         <li><strong>Cloudflare and Sevalla</strong> (website hosting and delivery): <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare privacy policy</a>.</li>
       </ul>
@@ -244,6 +248,6 @@
   <a class="btn btn-primary" href="#quote-form">Get a Free Quote</a>
 </div>
 
-<script src="js/main.js?v=2.71" defer></script>
+<script src="js/main.js?v=2.72" defer></script>
 </body>
 </html>
